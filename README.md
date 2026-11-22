@@ -113,6 +113,8 @@ AgentArts.01020003: Public network access is disabled for this space
 | `Public network access is disabled` | 记忆空间的公网访问开关没开，见上。 |
 | `Authentication required: please provide a valid API Key` | Key 无效或没填。 |
 | 检索返回 HTTP 200、零结果、不报错 | `actorId` 与写入侧不一致。 |
+| 升级 DSH 后 Space/Actor 变空 | 升级重写 profile 时丢弃了 `cordis.patch.yml` 里依赖默认值的 `config` 块。`agentarts_memory` 的 `status` 会显示空 Space，重新填一次即可。 |
+| 升级 DSH 后工具消失 | 包还在，但被移出了 `dsh.profile.bundles`，因此没加载。去插件管理里重新启用一次。 |
 
 ## 与本机其它插件的关系
 
