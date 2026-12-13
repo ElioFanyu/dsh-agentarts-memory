@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-agentarts-memory",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "华为云 AgentArts 记忆库：把 Space 里的长期记忆接进 DSH，提供 agentarts_memory 工具（列记忆 + 语义检索），API Key 与 Space ID 在插件设置页填写。",
@@ -34,7 +34,7 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.1-rc.3 <0.3.0-0"
+    "dsh": ">=0.2.1-rc.3 <0.4.0-0"
   },
   "license": "MIT",
   "keywords": [

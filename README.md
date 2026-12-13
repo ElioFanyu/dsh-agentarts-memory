@@ -34,7 +34,7 @@ DSH 现有插件里没有能直连 AgentArts 的：
 
 ## 配置
 
-在 **设置 → AgentArts 记忆库**（侧栏位置：内置插件之后、Agent 预设之前）里填，
+在 **设置 → 插件 → 记忆库**（页面由 `@local/dsh-memories` 提供，三个记忆后端共用一页）里填，
 保存后立即生效，不需要重启：
 
 | 字段 | 说明 |
@@ -114,12 +114,30 @@ AgentArts.01020003: Public network access is disabled for this space
 | `Authentication required: please provide a valid API Key` | Key 无效或没填。 |
 | 检索返回 HTTP 200、零结果、不报错 | `actorId` 与写入侧不一致。 |
 | 升级 DSH 后 Space/Actor 变空 | 升级重写 profile 时丢弃了 `cordis.patch.yml` 里依赖默认值的 `config` 块。`agentarts_memory` 的 `status` 会显示空 Space，重新填一次即可。 |
-| 升级 DSH 后工具消失 | 包还在，但被移出了 `dsh.profile.bundles`，因此没加载。去插件管理里重新启用一次。 |
+| 升级 DSH 后工具消失 | 包还在，但被移出了 `dsh.profile.bundles`，因此没加载。去插件管理里重新启用一次。若插件管理把它标成 `incompatible-version`，是 `engines.dsh` 的上界挡住了新版本（见下节「版本支持」），放宽后重新启用。 |
+| 用 `curl` 直接请求 `/dsh-agentarts-memory/status` 得到 `401 unauthorized` | 正常。DSH 的具名路由默认要登录凭据，页面请求自带 cookie；401 说明路由已挂载（真没挂载是 404）。 |
+
+## 版本支持
+
+`engines.dsh` 为 `>=0.2.1-rc.3 <0.4.0-0`。DSH 校验时按 `includePrerelease` 匹配，
+所以这条区间覆盖 0.2.x 与 0.3.x 的全部预发布版。
+
+0.3.0-rc.1 上逐项核对过本插件用到的表面：
+
+| 用到的 | 0.3.0-rc.1 状态 |
+| --- | --- |
+| `ctx.tools.register({ parameters, output.schema, output.render, execute })` | 不变 |
+| `webServer.register({ kind: 'prefix', path, handler })` | 不变（具名路由默认要凭据） |
+| `credentials.resolve` / `credentials.set` | 不变 |
+| `configEditor.edit(entry, change)` | 不变；找自己那一行改用 0.3 文档给的 `ctx.fiber.entry`，loader 扫描降为兜底 |
+| `ctx.inject(['webServer'], …)` 延迟注册 | 不变（设置路由仍随服务到达而挂上） |
 
 ## 与本机其它插件的关系
 
 - 装的是 `@local/dsh-agentarts-memory`，row id 与包名同名，通过 `install_bundle` 安装。
-- 两半：Host（`lib/index.js`）给模型工具和路由，Client（`lib/client.js`）注册设置页。
+- 两半：Host（`lib/index.js`）给模型工具和路由；Client（`lib/client.js`）是个空 `apply`——
+  配置页在 `@local/dsh-memories` 的「记忆库」页里，这里再挂一页会让同一行配置被两处表单争夺。
+  所以 hub 那个插件没装/被拒时，本插件的表单页也就没有；工具本身不受影响。
 - `@deepseek-ai/schemastery` 随包内置在 `node_modules/` 里：这个插件以 `link:` 方式装进
   profile，Node 从插件自己的目录解析依赖、不会向上找到 profile 的 `node_modules`。
   内置的那份缺失时插件仍然可用（工具和设置页都走自己的路由），只是「内置插件」里

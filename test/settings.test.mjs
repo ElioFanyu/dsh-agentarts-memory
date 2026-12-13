@@ -281,6 +281,31 @@ await check('save clamps out-of-range numbers instead of persisting them', async
   assert.equal(written.minScore, 1, 'min_score is capped at 1')
 })
 
+await check('save finds its own row through ctx.fiber.entry when no loader accessor exists', async () => {
+  // DSH 0.3 documents `ctx.fiber.entry` as the way a plugin names its own row;
+  // the loader accessor is not part of that contract, so the save path must not
+  // depend on it. This models a composition that exposes only the fiber entry.
+  const ctx = makeContext()
+  ctx.fiber = {
+    entry: {
+      id: 'include:dsh-agentarts-memory',
+      options: { name: '@local/dsh-agentarts-memory', id: 'include:dsh-agentarts-memory' },
+      disabled: false,
+    },
+  }
+  ctx.loader = undefined
+  apply(ctx, { baseUrl, spaceId: 'space-ok' })
+  const result = await callRoute(ctx, {
+    method: 'POST',
+    path: '/dsh-agentarts-memory/save',
+    body: { spaceId: 'space-ok', topK: 7 },
+  })
+  assert.equal(result.json.ok, true)
+  assert.equal(result.json.configSaved, true)
+  assert.equal(ctx.edited.length, 1, 'the row was found without the loader')
+  assert.equal(ctx.edited[0].topK, 7)
+})
+
 /* ---------------- safety ---------------- */
 
 await check('every write route refuses a non-loopback caller', async () => {
