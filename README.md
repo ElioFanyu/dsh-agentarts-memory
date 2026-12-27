@@ -119,8 +119,9 @@ AgentArts.01020003: Public network access is disabled for this space
 
 ## 版本支持
 
-`engines.dsh` 为 `>=0.2.1-rc.3 <0.4.0-0`。DSH 校验时按 `includePrerelease` 匹配，
-所以这条区间覆盖 0.2.x 与 0.3.x 的全部预发布版。
+`engines.dsh` 为 `>=0.2.1-rc.3 <0.5.0-0`。DSH 校验时按 `includePrerelease` 匹配，
+所以这条区间覆盖 0.2.x、0.3.x 与 0.4.x 的全部预发布版。
+`1.0.0` 只做了元数据放宽；本机 0.4.0-rc.1 的 profile 里没有安装本插件，未做运行验证。
 
 0.3.0-rc.1 上逐项核对过本插件用到的表面：
 
